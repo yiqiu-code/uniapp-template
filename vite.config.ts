@@ -10,12 +10,22 @@ export default defineConfig({
       }
     }
   },
-  server:{
-    port:5870,
+  server: {
+    host: '0.0.0.0', // 允许外部访问，方便真机调试
   },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),
     }
+  },
+  build: {
+    // 构建优化
+    minify: 'terser',
+    terserOptions: {
+      compress: {
+        drop_console: true, // 生产环境移除console
+        drop_debugger: true,
+      },
+    },
   }
 });
