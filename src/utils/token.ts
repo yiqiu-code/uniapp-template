@@ -1,7 +1,3 @@
-/**
- * Token管理工具 - 基础增删改查
- */
-
 const TOKEN_KEY = 'token';
 
 /**
