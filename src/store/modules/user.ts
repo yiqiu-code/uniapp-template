@@ -1,29 +1,12 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { setToken as setTokenStorage, removeToken, getToken as getTokenStorage } from "@/utils/token";
-
-// 通用用户信息接口
-export interface IUserInfo {
-  id?: string | number;
-  username?: string;
-  nickname?: string;
-  avatar?: string;
-  email?: string;
-  phone?: string;
-  [key: string]: any;
-}
-
+import { postLoginAPI,type TUserInfo,type TLoginForm } from "@/apis/login/postLoginAPI"
 // 通用登录表单接口
-export interface ILoginForm {
-  username: string;
-  password: string;
-  [key: string]: any;
-}
-
 export const useUserStore = defineStore(
   "user",
   () => {
-    const userInfo = ref<IUserInfo | null>(null);
+    const userInfo = ref<TUserInfo | null>(null);
     const token = ref<string>('');
     const isLoggedIn = ref<boolean>(false);
 
@@ -56,7 +39,7 @@ export const useUserStore = defineStore(
     };
 
     // 用户信息相关方法
-    const setUserInfo = (info: IUserInfo) => {
+    const setUserInfo = (info: TUserInfo) => {
       userInfo.value = info;
     };
 
@@ -65,38 +48,22 @@ export const useUserStore = defineStore(
     };
 
     // 登录方法 - 需要根据实际API调整
-    const login = async (data: ILoginForm) => {
+    const login = async (data: TLoginForm) => {
       try {
-        // TODO: 替换为实际的登录API
-        // const res = await loginAPI(data);
-        // if (res.data?.token) {
-        //   setToken(res.data.token);
-        //   if (res.data.userInfo) {
-        //     setUserInfo(res.data.userInfo);
-        //   }
-        // }
+        const res = await postLoginAPI(data);
+        console.log(res)
+        if (res.data?.accessToken) {
+          setToken(res.data.accessToken);
+          if (res.data.user) {
+            setUserInfo(res.data.user);
+          }
+        }
         console.log('登录方法待实现', data);
       } catch (error) {
         console.error('登录失败:', error);
         throw error;
       }
     };
-
-    // 获取用户信息方法 - 需要根据实际API调整
-    const getUserInfo = async () => {
-      try {
-        // TODO: 替换为实际的获取用户信息API
-        // const res = await getUserInfoAPI();
-        // if (res.data) {
-        //   setUserInfo(res.data);
-        // }
-        console.log('获取用户信息方法待实现');
-      } catch (error) {
-        console.error('获取用户信息失败:', error);
-        throw error;
-      }
-    };
-
     // 退出登录
     const logout = async () => {
       try {
@@ -127,7 +94,6 @@ export const useUserStore = defineStore(
       setUserInfo,
       clearUserInfo,
       login,
-      getUserInfo,
       logout
     };
   },

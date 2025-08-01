@@ -1,7 +1,7 @@
 import { useUserStore } from "./../store/modules/user";
 import { getAuthHeader, removeToken } from "./token";
 
-const baseUrl = import.meta.env.VITE_API_BASE_URL;
+const baseUrl = 'http://localhost:3000';
 
 const httpInterceptor = {
   invoke(options: UniApp.RequestOptions) {
@@ -35,6 +35,7 @@ export const http = <T>(options: UniApp.RequestOptions) => {
     uni.request({
       ...options,
       success(res) {
+        console.log(res)
         if (res.statusCode >= 200 && res.statusCode < 300) {
           resolve(res.data as Data<T>);
         } else {
