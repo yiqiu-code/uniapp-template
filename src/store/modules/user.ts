@@ -1,60 +1,123 @@
-import { getUserInfoAPI, postLogoutAPI, postRegisterAPI, type IUserInfoItem } from "@/apis";
-import { postLoginAPI } from "@/apis/login";
-import type { TLoginForm } from "@/apis/login/postLoginAPI";
 import { defineStore } from "pinia";
 import { ref } from "vue";
+
+// 通用用户信息接口
+export interface IUserInfo {
+  id?: string | number;
+  username?: string;
+  nickname?: string;
+  avatar?: string;
+  email?: string;
+  phone?: string;
+  [key: string]: any;
+}
+
+// 通用登录表单接口
+export interface ILoginForm {
+  username: string;
+  password: string;
+  [key: string]: any;
+}
 
 export const useUserStore = defineStore(
   "user",
   () => {
-    const userInfo = ref<IUserInfoItem | null>(null);
-    const token = ref<string>('')
-    const setToken = (val:string)=>{
-      token.value = val
-    }
-    const clearToken = ()=>{
-      token.value = ''
-    }
-    // 登录
-    const login = async(data:TLoginForm)=>{
-      const res = await postLoginAPI(data);
-      if(res.data?.accessToken) {
-        setToken(res.data.accessToken)
-      }
-    }
-    // 获取用户信息
-    const getUserInfo = async () => {
-      const res = await getUserInfoAPI();
-      if (res.data) {
-        userInfo.value = res.data;
+    const userInfo = ref<IUserInfo | null>(null);
+    const token = ref<string>('');
+    const isLoggedIn = ref<boolean>(false);
+
+    // Token相关方法
+    const setToken = (val: string) => {
+      token.value = val;
+      isLoggedIn.value = !!val;
+    };
+
+    const clearToken = () => {
+      token.value = '';
+      isLoggedIn.value = false;
+    };
+
+    const getToken = () => {
+      return token.value;
+    };
+
+    // 用户信息相关方法
+    const setUserInfo = (info: IUserInfo) => {
+      userInfo.value = info;
+    };
+
+    const clearUserInfo = () => {
+      userInfo.value = null;
+    };
+
+    // 登录方法 - 需要根据实际API调整
+    const login = async (data: ILoginForm) => {
+      try {
+        // TODO: 替换为实际的登录API
+        // const res = await loginAPI(data);
+        // if (res.data?.token) {
+        //   setToken(res.data.token);
+        //   if (res.data.userInfo) {
+        //     setUserInfo(res.data.userInfo);
+        //   }
+        // }
+        console.log('登录方法待实现', data);
+      } catch (error) {
+        console.error('登录失败:', error);
+        throw error;
       }
     };
+
+    // 获取用户信息方法 - 需要根据实际API调整
+    const getUserInfo = async () => {
+      try {
+        // TODO: 替换为实际的获取用户信息API
+        // const res = await getUserInfoAPI();
+        // if (res.data) {
+        //   setUserInfo(res.data);
+        // }
+        console.log('获取用户信息方法待实现');
+      } catch (error) {
+        console.error('获取用户信息失败:', error);
+        throw error;
+      }
+    };
+
     // 退出登录
     const logout = async () => {
-      await postLogoutAPI()
-      clearToken()
-      clearUserInfo()
-    }
-    const clearUserInfo = ()=>{
-      userInfo.value = null
-    }
-    const getToken = ()=>{
-      return token.value
-    }
+      try {
+        // TODO: 替换为实际的退出登录API
+        // await logoutAPI();
+        clearToken();
+        clearUserInfo();
+        
+        // 清除本地存储
+        uni.removeStorageSync('user');
+        
+        // 跳转到登录页
+        uni.reLaunch({
+          url: '/pages/login/index'
+        });
+      } catch (error) {
+        console.error('退出登录失败:', error);
+        // 即使API调用失败，也要清除本地数据
+        clearToken();
+        clearUserInfo();
+      }
+    };
 
-    const postRegister = async (data:any)=>{
-      return postRegisterAPI(data)
-    }
     return {
       userInfo,
-      login,
       token,
-      getToken,
+      isLoggedIn,
+      setToken,
       clearToken,
-      getUserInfo,
+      getToken,
+      setUserInfo,
       clearUserInfo,
-      logout,
-      postRegister
+      login,
+      getUserInfo,
+      logout
     };
   },
   {
