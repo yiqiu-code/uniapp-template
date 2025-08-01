@@ -1,4 +1,4 @@
-import { useUserStore } from "./../store/modules/user";
+import { useUserStore } from "@/store";
 import { getAuthHeader, removeToken } from "./token";
 
 const baseUrl = 'http://localhost:3000';

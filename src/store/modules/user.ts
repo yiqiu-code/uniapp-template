@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
-import { setToken as setTokenStorage, removeToken, getToken as getTokenStorage } from "@/utils/token";
-import { postLoginAPI,type TUserInfo,type TLoginForm } from "@/apis/login/postLoginAPI"
+import { setToken as setTokenStorage, removeToken, getToken as getTokenStorage } from "@/utils";
+import { postLoginAPI,type TUserInfo,type TLoginForm } from "@/apis"
 // 通用登录表单接口
 export const useUserStore = defineStore(
   "user",
