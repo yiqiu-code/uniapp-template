@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
+import { setToken as setTokenStorage, removeToken, getToken as getTokenStorage } from "@/utils/token";
 
 // 通用用户信息接口
 export interface IUserInfo {
@@ -30,15 +31,28 @@ export const useUserStore = defineStore(
     const setToken = (val: string) => {
       token.value = val;
       isLoggedIn.value = !!val;
+      // 同步到 storage
+      setTokenStorage(val);
     };
 
     const clearToken = () => {
       token.value = '';
       isLoggedIn.value = false;
+      // 同步清除 storage
+      removeToken();
     };
 
     const getToken = () => {
-      return token.value;
+      // 优先从 store 获取，如果没有则从 storage 获取
+      if (token.value) {
+        return token.value;
+      }
+      const storageToken = getTokenStorage();
+      if (storageToken) {
+        token.value = storageToken;
+        isLoggedIn.value = true;
+      }
+      return storageToken;
     };
 
     // 用户信息相关方法
@@ -91,9 +105,6 @@ export const useUserStore = defineStore(
         clearToken();
         clearUserInfo();
         
-        // 清除本地存储
-        uni.removeStorageSync('user');
-        
         // 跳转到登录页
         uni.reLaunch({
           url: '/pages/login/index'
@@ -130,6 +141,8 @@ export const useUserStore = defineStore(
           return uni.getStorageSync(key);
         },
       },
+      // 只持久化用户信息，token 通过 token 工具管理
+      paths: ['userInfo']
     },
   }
 );

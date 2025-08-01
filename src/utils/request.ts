@@ -1,11 +1,10 @@
 import { useUserStore } from "./../store/modules/user";
+import { getToken, getAuthHeader, removeToken } from "./token";
+
 const baseUrl = "https://note-api.zth.org.cn";
 
 const httpInterceptor = {
   invoke(options: UniApp.RequestOptions) {
-    // 在拦截器内部获取 store
-    const store = useUserStore();
-
     if (!options.url.startsWith("http")) {
       options.url = baseUrl + options.url;
     }
@@ -13,13 +12,11 @@ const httpInterceptor = {
     options.header = {
       ...options.header,
     };
-    // const token = store.userInfo?.token
-    const user = uni.getStorageSync("user");
-    if (user) {
-      const { token } = JSON.parse(user);
-      if (token) {
-        options.header.Authorization = `Bearer ${token}`;
-      }
+    
+    // 使用 token 工具获取 Authorization header
+    const authHeader = getAuthHeader();
+    if (authHeader) {
+      options.header.Authorization = authHeader;
     }
   },
 };
@@ -34,7 +31,6 @@ interface Data<T> {
 }
 
 export const http = <T>(options: UniApp.RequestOptions) => {
-  // 在请求方法内部获取 store
   return new Promise<Data<T>>((resolve, reject) => {
     uni.request({
       ...options,
@@ -44,17 +40,21 @@ export const http = <T>(options: UniApp.RequestOptions) => {
         } else {
           // 在 401 处理中
           if (res.statusCode === 401) {
-            uni.clearStorageSync();
+            // 使用 token 工具清除 token
+            removeToken();
             const store = useUserStore();
-            store.clearToken(); // 清除 store 中的 token
+            store.clearToken();
+            store.clearUserInfo();
+            
             uni.showToast({
-              title: (res.data as Data<T>).message,
+              title: (res.data as Data<T>).message || "登录已过期",
               icon: "none",
             });
-            uni.navigateTo({
+            uni.reLaunch({
               url: "/pages/login/index",
             });
           }
+          reject(res);
         }
       },
       fail(err) {
