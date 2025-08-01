@@ -1,7 +1,7 @@
 import { useUserStore } from "./../store/modules/user";
-import { getToken, getAuthHeader, removeToken } from "./token";
+import { getAuthHeader, removeToken } from "./token";
 
-const baseUrl = "https://note-api.zth.org.cn";
+const baseUrl = import.meta.env.VITE_API_BASE_URL;
 
 const httpInterceptor = {
   invoke(options: UniApp.RequestOptions) {
