@@ -1,6 +1,9 @@
 {
-  "name": "uni-preset-vue",
-  "version": "0.0.0",
+  "name": "uniapp-vue3-template",
+  "version": "1.0.0",
+  "description": "一个基于Vue3+TypeScript+Pinia+uView Plus的uniapp多端开发模板",
+  "author": "Your Name",
+  "keywords": ["uniapp", "vue3", "typescript", "pinia", "uview-plus", "multi-platform"],
   "scripts": {
     "dev:custom": "uni -p",
     "dev:h5": "uni",

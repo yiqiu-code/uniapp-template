@@ -1,4 +1,3 @@
-// import { ILoginParams } from "@/apis";
 import { getUserInfoAPI, postLogoutAPI, postRegisterAPI, type IUserInfoItem } from "@/apis";
 import { postLoginAPI } from "@/apis/login";
 import type { TLoginForm } from "@/apis/login/postLoginAPI";
